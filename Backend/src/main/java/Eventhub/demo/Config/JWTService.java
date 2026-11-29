@@ -1,6 +1,7 @@
 package Eventhub.demo.Config;
 
 import Eventhub.demo.User.Entity.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -40,4 +41,13 @@ public class JWTService {
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
+
+    public Claims validateToken(String token){
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+    
 }
