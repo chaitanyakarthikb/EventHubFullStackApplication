@@ -59,6 +59,7 @@ public class EventServiceImpl implements EventService {
         return event;
     }
 
+
     @Override
     public List<Event> getAllEvents() {
         return eventRepository.findAll();
