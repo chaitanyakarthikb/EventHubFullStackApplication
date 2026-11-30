@@ -6,6 +6,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.coyote.BadRequestException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -43,8 +44,14 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
         try {
             Claims claims = jwtService.validateToken(token);
 
-            UUID userId = UUID.fromString(claims.getSubject());
+            String subject = claims.getSubject();
             String role = claims.get("role", String.class);
+
+            if (subject == null || role == null){
+                throw new BadRequestException("Invalid JWT token: missing subject or role");
+            }
+
+            UUID userId = UUID.fromString(claims.getSubject());
 
             SimpleGrantedAuthority authority =
                     new SimpleGrantedAuthority("ROLE_" + role);
