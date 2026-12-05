@@ -36,12 +36,25 @@ public class UserServiceImpl implements UserService {
             "User with email: " + userReqDTO.getEmail() + " already exists");
         }
         String hashedPassword = passwordEncoder.encode(userReqDTO.getPassword());
-        User user = User.builder()
-                .createdAt(Instant.now())
-                .email(userReqDTO.getEmail().trim().toLowerCase())
-                .fullName(userReqDTO.getFullName())
-                .role(User.UserRoles.USER)
-                .build();
+        User user = null;
+//        JUST FOR DEMO , MAKING admin@test.com and PW admin@123 to be a ADMIN USER, in real life
+//        condition would vary
+//        and will confirm with product
+        if (userReqDTO.getEmail().equals("admin@test.com")){
+            user = User.builder()
+                    .createdAt(Instant.now())
+                    .email(userReqDTO.getEmail().trim().toLowerCase())
+                    .fullName(userReqDTO.getFullName())
+                    .role(User.UserRoles.ADMIN)
+                    .build();
+        }else{
+            user = User.builder()
+                    .createdAt(Instant.now())
+                    .email(userReqDTO.getEmail().trim().toLowerCase())
+                    .fullName(userReqDTO.getFullName())
+                    .role(User.UserRoles.USER)
+                    .build();
+        }
         user.setPasswordHash(hashedPassword);
         User myUser =  userRepository.save(user);
         log.info("Created user and successfully saved in the DB : {}",myUser.getEmail());

@@ -2,6 +2,7 @@ package Eventhub.demo.Config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,7 +28,12 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/user/signup","/api/v1/user/login").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/venues/**","/api/v1/events/**")
+                        .hasAnyRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/v1/venues/**","/api/v1/events/**").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/api/v1/venues/**","/api/v1/events/**").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/api/v1/venues/**","/api/v1/events/**").hasAnyRole("ADMIN")
+                        .anyRequest().denyAll()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
