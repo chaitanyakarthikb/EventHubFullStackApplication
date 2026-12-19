@@ -1,5 +1,9 @@
 package Eventhub.demo.Event.Utils;
+import Eventhub.demo.Common.Exception.BadRequestException;
+import Eventhub.demo.Common.Exception.EventNotFoundException;
+import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Event.Repository.EventRepository;
+import Eventhub.demo.Registration.Entity.Registration;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,5 +20,22 @@ public class EventUtils {
 
     public boolean hasEventsByVenueId(UUID venueId){
         return eventRepository.existsByVenue_VenueId(venueId);
+    }
+
+    public Event findEventByEventId(UUID eventId){
+        return eventRepository.findEventByEventId(eventId);
+    }
+
+    public void addRegistrationToEvent(UUID eventId, Registration registration){
+        Event event = findEventByEventId(eventId);
+        if (event == null){
+            throw new EventNotFoundException("No event with the given event ID found : "+eventId);
+        }
+
+        List<Registration>registrations = event.getRegistrations();
+        if(registrations.size()==event.getEventCapacity()){
+            throw new BadRequestException("Event Capacity Exhausted for the event with ID : " + eventId);
+        }
+        registrations.add(registration);
     }
 }
