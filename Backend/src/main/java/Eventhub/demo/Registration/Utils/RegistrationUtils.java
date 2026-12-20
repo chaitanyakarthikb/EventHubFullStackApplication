@@ -51,4 +51,8 @@ public class RegistrationUtils {
     public Optional<Registration> findRegistrationByEventId(UUID eventId, UUID userId){
         return registrationRepository.findByUser_UserIdAndEvent_EventId(userId,eventId);
     }
+
+    public Optional<Registration> findRegistrationByRegistrationId(UUID registrationId){
+        return registrationRepository.findByRegistrationID(registrationId);
+    }
 }

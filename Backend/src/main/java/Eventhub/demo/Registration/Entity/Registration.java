@@ -14,9 +14,14 @@ import java.util.UUID;
 @Getter
 @Setter
 @Builder
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(
+        name = "registration",
+        uniqueConstraints = {@UniqueConstraint(
+                columnNames = {"userId", "eventId"}
+        )}
+)
 public class Registration {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -29,6 +34,7 @@ public class Registration {
     @JsonIgnore
     @ToString.Exclude
     private Event event;
+    @Enumerated(EnumType.STRING)
     public RegistrationStatusEnum registrationStatus;
     public Instant registeredAt;
     public Instant cancelledAt;

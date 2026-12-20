@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,7 +33,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UserRoles role;
     private Instant createdAt;
-    @OneToMany
+    @OneToMany(mappedBy = "user")
     @JsonIgnore
-    private List<Registration> registrations;
+    private List<Registration> registrations = new ArrayList<>();
 }

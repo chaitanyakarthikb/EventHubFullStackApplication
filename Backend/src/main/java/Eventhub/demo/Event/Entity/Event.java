@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,8 +34,9 @@ public class Event {
     private int eventCapacity;
     @Setter
     private Instant dateAndTime;
-    @OneToMany()
-    @ToString.Exclude
-    @JsonIgnore
-    private List<Registration> registrations;
+
+  @OneToMany(mappedBy = "event")
+  @ToString.Exclude
+  @JsonIgnore
+  private List<Registration> registrations = new ArrayList<>();
 }

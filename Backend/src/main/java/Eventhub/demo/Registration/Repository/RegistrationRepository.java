@@ -4,6 +4,7 @@ import Eventhub.demo.Registration.Entity.Registration;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,5 +14,9 @@ public interface RegistrationRepository extends JpaRepository<Registration, UUID
             UUID userId,
             UUID eventId
     );
+
+    List<Registration>findAllByEvent_EventId(UUID eventId);
+    List<Registration>findAllByUser_UserId(UUID userId);
+    Optional<Registration> findByRegistrationID(UUID registrationId);
 
 }

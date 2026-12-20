@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface RegistrationService {
     RegistrationDTO registerForEvent(UUID eventId);
     List<RegistrationDTO> viewRegistrations();
+    List<RegistrationDTO> viewRegistrationsByEventId(UUID eventId);
+    RegistrationDTO cancelRegistration(UUID registrationId);
 }

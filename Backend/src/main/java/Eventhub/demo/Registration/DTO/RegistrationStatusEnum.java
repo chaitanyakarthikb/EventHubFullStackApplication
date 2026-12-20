@@ -4,4 +4,5 @@ public enum RegistrationStatusEnum {
     INITIATED,
     COMPLETED,
     FAILED,
+    CANCELLED
 }

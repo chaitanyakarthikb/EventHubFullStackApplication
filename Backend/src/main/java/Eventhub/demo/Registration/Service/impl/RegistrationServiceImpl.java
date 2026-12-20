@@ -1,20 +1,22 @@
 package Eventhub.demo.Registration.Service.impl;
 
-import Eventhub.demo.Common.Exception.BadRequestException;
-import Eventhub.demo.Common.Exception.EventNotFoundException;
-import Eventhub.demo.Common.Exception.UserNotAuthenticatedException;
+import Eventhub.demo.Common.Exception.*;
 import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Config.AuthUtils;
 import Eventhub.demo.Event.Utils.EventUtils;
 import Eventhub.demo.Registration.DTO.RegistrationDTO;
+import Eventhub.demo.Registration.DTO.RegistrationStatusEnum;
 import Eventhub.demo.Registration.Entity.Registration;
 import Eventhub.demo.Registration.Repository.RegistrationRepository;
 import Eventhub.demo.Registration.Service.RegistrationService;
 import Eventhub.demo.Registration.Utils.RegistrationUtils;
+import jakarta.transaction.Transactional;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -30,17 +32,22 @@ public class RegistrationServiceImpl implements RegistrationService {
     }
 
     @Override
+    @Transactional
     public RegistrationDTO registerForEvent(UUID eventId) {
         Event event = eventUtils.findEventByEventId(eventId);
         if(event==null){
             throw new EventNotFoundException("No Event Found with the given EventId");
         }
+        if (event.getDateAndTime().isBefore(java.time.Instant.now())){
+            throw new BadRequestException("Event has already started or completed. Cannot register for the event");
+        }
+        if (event.getEventCapacity() >= event.getVenue().getMaxCapacity()){
+            throw new BadRequestException("Event capacity exceeds venue capacity. Cannot register for the event");
+        }
         if (!AuthUtils.isAuthenticated()){
             throw new UserNotAuthenticatedException("User not authenticated or logged in");
         }
         UUID userId = AuthUtils.getCurrentUserId();
-
-
         if (registrationUtils.findRegistrationByEventId(eventId,userId).isPresent()){
             throw new BadRequestException("User Already registered for this event");
         }
@@ -58,7 +65,8 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     @Override
     public List<RegistrationDTO> viewRegistrations() {
-        List<Registration> registrations= registrationRepository.findAll();
+        UUID userId = AuthUtils.getCurrentUserId();
+        List<Registration> registrations = registrationRepository.findAllByUser_UserId(userId);
         List<RegistrationDTO> registrationDTOS = new ArrayList<>();
 
         for (Registration registration : registrations){
@@ -73,5 +81,54 @@ public class RegistrationServiceImpl implements RegistrationService {
             registrationDTOS.add(registrationDTO);
         }
         return registrationDTOS;
+    }
+
+    @Override
+    public List<RegistrationDTO> viewRegistrationsByEventId(UUID eventId) {
+        List<Registration> registrations =  registrationRepository.findAllByEvent_EventId(eventId);
+        List<RegistrationDTO>registrationDTOS = new ArrayList<>();
+
+        for (Registration registration : registrations){
+            RegistrationDTO registrationDTO = RegistrationDTO.builder()
+                    .registrationId(registration.getRegistrationID())
+                    .userId(registration.getUser().getUserId())
+                    .eventId(registration.getEvent().getEventId())
+                    .registeredAt(registration.getRegisteredAt())
+                    .registrationStatus(registration.getRegistrationStatus())
+                    .cancelledAt(registration.getCancelledAt())
+                    .build();
+            registrationDTOS.add(registrationDTO);
+        }
+        return registrationDTOS;
+    }
+
+    @Override
+    public RegistrationDTO cancelRegistration(UUID registrationId) {
+        Optional<Registration> registration = registrationUtils.findRegistrationByRegistrationId(registrationId);
+        if (registration.isEmpty()){
+            throw new RegistrationNotFoundException("No registration found with the given registration ID");
+        }
+
+        Registration registrationToCancel = registration.get();
+        UUID currUsersId = AuthUtils.getCurrentUserId();
+        if (currUsersId == null){
+            throw new UserNotAuthenticatedException("User not authenticated or logged in");
+        }
+
+        if (!registrationToCancel.getUser().getUserId().equals(AuthUtils.getCurrentUserId())){
+            throw new BadRequestException("User not authorized to cancel this registration");
+        }
+
+        registrationToCancel.setRegistrationStatus(RegistrationStatusEnum.CANCELLED);
+        registrationToCancel.setCancelledAt(java.time.Instant.now());
+        registrationRepository.save(registrationToCancel);
+        return RegistrationDTO.builder()
+                .registrationId(registrationToCancel.getRegistrationID())
+                .userId(registrationToCancel.getUser().getUserId())
+                .eventId(registrationToCancel.getEvent().getEventId())
+                .registeredAt(registrationToCancel.getRegisteredAt())
+                .registrationStatus(registrationToCancel.getRegistrationStatus())
+                .cancelledAt(registrationToCancel.getCancelledAt())
+                .build();
     }
 }
