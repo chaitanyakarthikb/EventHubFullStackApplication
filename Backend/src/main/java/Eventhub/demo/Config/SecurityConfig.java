@@ -33,6 +33,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,"/api/v1/venues/**","/api/v1/events/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT,"/api/v1/venues/**","/api/v1/events/**").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE,"/api/v1/venues/**","/api/v1/events/**").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,"/api/v1/registrations/event/**").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/v1/registrations/register/**").hasAnyRole("USER")
+                        .requestMatchers(HttpMethod.POST,"/api/v1/registrations/cancel/**").hasAnyRole("USER")
+                        .requestMatchers(HttpMethod.GET,"/api/v1/registrations/myregistrations/**").hasAnyRole("USER")
                         .anyRequest().denyAll()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

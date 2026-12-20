@@ -12,7 +12,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 @Entity
 public class Venue {
     @Id
@@ -26,5 +25,6 @@ public class Venue {
     private int maxCapacity;
     @JsonIgnore 
     @OneToMany(mappedBy = "venue")
+    @ToString.Exclude
     private List<Event> events;
 }
