@@ -41,8 +41,8 @@ public class RegistrationServiceImpl implements RegistrationService {
         if (event.getDateAndTime().isBefore(java.time.Instant.now())){
             throw new BadRequestException("Event has already started or completed. Cannot register for the event");
         }
-        if (event.getEventCapacity() >= event.getVenue().getMaxCapacity()){
-            throw new BadRequestException("Event capacity exceeds venue capacity. Cannot register for the event");
+        if (registrationUtils.getAllActiveRegistrationsForAEvent(eventId).size() >= event.getEventCapacity()){
+            throw new BadRequestException("Event reached full capacity. Cannot register for the event");
         }
         if (!AuthUtils.isAuthenticated()){
             throw new UserNotAuthenticatedException("User not authenticated or logged in");
@@ -110,8 +110,12 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
 
         Registration registrationToCancel = registration.get();
-        UUID currUsersId = AuthUtils.getCurrentUserId();
-        if (currUsersId == null){
+        if (registrationToCancel.registrationStatus.toString().equalsIgnoreCase(RegistrationStatusEnum.CANCELLED.toString())){
+            throw new BadRequestException("Registration is already cancelled");
+        }
+
+        UUID currUserId = AuthUtils.getCurrentUserId();
+        if (currUserId == null){
             throw new UserNotAuthenticatedException("User not authenticated or logged in");
         }
 

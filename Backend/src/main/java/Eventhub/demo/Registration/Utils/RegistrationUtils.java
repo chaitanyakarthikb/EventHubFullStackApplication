@@ -12,6 +12,7 @@ import Eventhub.demo.User.Utils.UserUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,5 +55,9 @@ public class RegistrationUtils {
 
     public Optional<Registration> findRegistrationByRegistrationId(UUID registrationId){
         return registrationRepository.findByRegistrationID(registrationId);
+    }
+
+    public List<Registration> getAllActiveRegistrationsForAEvent(UUID eventId){
+        return registrationRepository.findAllByEvent_EventIdAndRegistrationStatusNot(eventId,RegistrationStatusEnum.CANCELLED);
     }
 }
