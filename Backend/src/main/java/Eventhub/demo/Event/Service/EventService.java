@@ -2,6 +2,7 @@ package Eventhub.demo.Event.Service;
 
 import Eventhub.demo.Event.DTO.EventReqDTO;
 import Eventhub.demo.Event.Entity.Event;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,4 +13,5 @@ public interface EventService {
     List<Event> getAllEvents();
     Event deleteEvent(UUID eventId);
     Event updateEvent(UUID eventId, EventReqDTO eventReqDTO);
+    List<Event> getUpcomingEvents(Pageable page);
 }

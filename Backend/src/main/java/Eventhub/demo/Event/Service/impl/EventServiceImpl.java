@@ -9,6 +9,7 @@ import Eventhub.demo.Event.Service.EventService;
 import Eventhub.demo.Venue.Entity.Venue;
 import Eventhub.demo.Venue.Service.VenueService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -96,4 +97,13 @@ public class EventServiceImpl implements EventService {
         log.info("Event Updated Successfully, eventID : {}",event.getEventId());
         return event;
     }
+
+    @Override
+    public List<Event> getUpcomingEvents(Pageable page) {
+        Instant now = Instant.now();
+        log.info("Request received to fetch events after current date and time {}",now);
+        return eventRepository.findUpcomingEvents(now,page);
+    }
+
+
 }

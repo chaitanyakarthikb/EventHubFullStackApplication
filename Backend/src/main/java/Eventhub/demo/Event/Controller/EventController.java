@@ -5,9 +5,14 @@ import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Event.Service.EventService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.data.autoconfigure.web.DataWebProperties;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.*;
 @Slf4j
@@ -63,6 +68,16 @@ public class EventController {
         Map<String,Object> response = new HashMap<>();
         response.put("apiStatus","Success");
         response.put("event",eventService.updateEvent(id,eventReqDTO));
+        return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
+    }
+
+    @GetMapping("/getupcomingevents")
+    public ResponseEntity<Map<String,Object>> getUpcomingEvents(){
+        HashMap<String, Object>response = new HashMap<>();
+        Pageable page = PageRequest.of(0,10, Sort.by(Sort.Direction.ASC,"dateAndTime"));
+        List<Event>upcomingEvents = eventService.getUpcomingEvents(page);
+        response.put("apiStatus","success");
+        response.put("upcomingEvents",upcomingEvents);
         return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
     }
 }
