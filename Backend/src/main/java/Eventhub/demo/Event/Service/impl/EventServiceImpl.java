@@ -11,14 +11,11 @@ import Eventhub.demo.Venue.Service.VenueService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
 
 @Slf4j
 @Service
@@ -104,9 +101,6 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public Page<Event> getUpcomingEvents(Pageable page) {
-        if (page.getPageNumber() < 0 || page.getPageSize() <= 0){
-            throw new BadRequestException("Invalid Pagination Numbers, Page number and page size cannot be negative or equal to zero");
-        }
         Instant now = Instant.now();
         log.info("Request received to fetch events after current date and time {}",now);
         return eventRepository.findUpcomingEvents(now,page);

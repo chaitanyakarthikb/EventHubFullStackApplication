@@ -1,6 +1,7 @@
 package Eventhub.demo.Event.Controller;
 
 import Eventhub.demo.Event.DTO.EventReqDTO;
+import Eventhub.demo.Event.DTO.PaginationParametersForUpcomingEvents;
 import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Event.Service.EventService;
 import jakarta.validation.Valid;
@@ -72,8 +73,11 @@ public class EventController {
     }
 
     @GetMapping("/upcoming-events")
-    public ResponseEntity<Map<String,Object>> getUpcomingEvents(@RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "0") int page){
+    public ResponseEntity<Map<String,Object>> getUpcomingEvents(@Valid @ModelAttribute PaginationParametersForUpcomingEvents paginationParametersForUpcomingEvents){
         HashMap<String, Object>response = new HashMap<>();
+        int page = paginationParametersForUpcomingEvents.getPage();
+        int size = paginationParametersForUpcomingEvents.getSize();
+        log.info("Received request to get upcoming events. page={} , size={}",page,size);
         Pageable pages = PageRequest.of(page,size,Sort.by(Sort.Direction.ASC,"dateAndTime"));
         Page<Event> upcomingEvents = eventService.getUpcomingEvents(pages);
         response.put("apiStatus","success");
