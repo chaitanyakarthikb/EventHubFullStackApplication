@@ -4,6 +4,7 @@ import Eventhub.demo.Event.DTO.EventReqDTO;
 import Eventhub.demo.Event.DTO.PaginationParametersForUpcomingEvents;
 import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Event.Service.EventService;
+import Eventhub.demo.Event.Utils.EventUtils;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -15,15 +16,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/events")
 public class EventController {
     private final EventService eventService;
+    private final EventUtils eventUtils;
 
-    public EventController(EventService eventService){
+    public EventController(EventService eventService, EventUtils eventUtils){
         this.eventService = eventService;
+        this.eventUtils = eventUtils;
     }
 
     @PostMapping
@@ -80,6 +87,33 @@ public class EventController {
         log.info("Received request to get upcoming events. page={} , size={}",page,size);
         Pageable pages = PageRequest.of(page,size,Sort.by(Sort.Direction.ASC,"dateAndTime"));
         Page<Event> upcomingEvents = eventService.getUpcomingEvents(pages);
+        response.put("apiStatus","success");
+        response.put("upcomingEvents",upcomingEvents.getContent());
+        response.put("currentPage",upcomingEvents.getPageable().getPageNumber());
+        response.put("totalElements",upcomingEvents.getTotalElements());
+        response.put("isLastPage",upcomingEvents.isLast());
+        response.put("isFirstPage",upcomingEvents.isFirst());
+        return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
+    }
+
+    @GetMapping("/eventsintimeperiod")
+    public ResponseEntity<Map<String,Object>> getEventsWithinTimePeriod(@Valid @ModelAttribute PaginationParametersForUpcomingEvents paginationParametersForUpcomingEvents, @RequestParam String prevTime, @RequestParam String nxtTime){
+        eventUtils.validateTimings(prevTime,nxtTime);
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate prevTimeLD = LocalDate.parse(prevTime,formatter);
+        LocalDate nextTimeLD = LocalDate.parse(nxtTime,formatter);
+
+        Instant prevInstant = prevTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
+        Instant nextInstant = nextTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
+
+        HashMap<String, Object>response = new HashMap<>();
+
+        int page = paginationParametersForUpcomingEvents.getPage();
+        int size = paginationParametersForUpcomingEvents.getSize();
+        log.info("Received request to get events within timeperiod page={} , size={} , prevTime={} , nxtTime={}",page,size,prevInstant,nextInstant);
+        Pageable pages = PageRequest.of(page,size,Sort.by(Sort.Direction.ASC,"dateAndTime"));
+        Page<Event> upcomingEvents = eventService.getEventsWithinTime(pages,prevInstant,nextInstant);
         response.put("apiStatus","success");
         response.put("upcomingEvents",upcomingEvents.getContent());
         response.put("currentPage",upcomingEvents.getPageable().getPageNumber());

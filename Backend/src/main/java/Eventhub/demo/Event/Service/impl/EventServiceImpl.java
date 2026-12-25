@@ -102,8 +102,12 @@ public class EventServiceImpl implements EventService {
     @Override
     public Page<Event> getUpcomingEvents(Pageable page) {
         Instant now = Instant.now();
-        log.info("Request received to fetch events after current date and time {}",now);
         return eventRepository.findUpcomingEvents(now,page);
+    }
+
+    @Override
+    public Page<Event> getEventsWithinTime(Pageable page, Instant prev, Instant nxt) {
+        return eventRepository.findEventsWithinTimePeriod(prev,nxt,page);
     }
 
     @Override
