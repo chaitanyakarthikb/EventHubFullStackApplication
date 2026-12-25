@@ -106,5 +106,10 @@ public class EventServiceImpl implements EventService {
         return eventRepository.findUpcomingEvents(now,page);
     }
 
+    @Override
+    public Page<Event> getEventsKeyword(String keyword, Pageable pageable) {
+        return eventRepository.findByEventNameContainingIgnoreCase(keyword,pageable);
+    }
+
 
 }
