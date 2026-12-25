@@ -18,5 +18,4 @@ public interface EventRepository extends JpaRepository<Event,UUID> {
     @Query("Select e from Event e where e.dateAndTime > :nowTime")
     Page<Event> findUpcomingEvents(@Param("nowTime") Instant time, Pageable pageable);
     Page<Event> findByEventNameContainingIgnoreCase(String keyword, Pageable pageable);
-
 }
