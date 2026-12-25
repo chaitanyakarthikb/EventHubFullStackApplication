@@ -100,7 +100,7 @@ public class EventController {
             paginationParametersForUpcomingEvents.getPage(),
             paginationParametersForUpcomingEvents.getSize(),
             Sort.by(Sort.Direction.ASC, "dateAndTime"));
-        Page<Event>eventsResults = eventService.getEventsKeyword(keyword,pageable);
+        Page<Event>eventsResults = eventService.getEventsKeyword(keyword.trim(),pageable);
         response.put("apiStatus","success");
         response.put("isLast",eventsResults.isLast());
         response.put("isFirst",eventsResults.isFirst());
