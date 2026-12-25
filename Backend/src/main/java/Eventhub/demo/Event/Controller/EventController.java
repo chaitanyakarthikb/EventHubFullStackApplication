@@ -5,6 +5,7 @@ import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Event.Service.EventService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -70,13 +71,17 @@ public class EventController {
         return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
     }
 
-    @GetMapping("/getupcomingevents")
+    @GetMapping("/upcoming-events")
     public ResponseEntity<Map<String,Object>> getUpcomingEvents(@RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "0") int page){
         HashMap<String, Object>response = new HashMap<>();
         Pageable pages = PageRequest.of(page,size,Sort.by(Sort.Direction.ASC,"dateAndTime"));
-        List<Event>upcomingEvents = eventService.getUpcomingEvents(pages);
+        Page<Event> upcomingEvents = eventService.getUpcomingEvents(pages);
         response.put("apiStatus","success");
-        response.put("upcomingEvents",upcomingEvents);
+        response.put("upcomingEvents",upcomingEvents.getContent());
+        response.put("currentPage",upcomingEvents.getPageable().getPageNumber());
+        response.put("totalElements",upcomingEvents.getTotalElements());
+        response.put("isLastPage",upcomingEvents.isLast());
+        response.put("isFirstPage",upcomingEvents.isFirst());
         return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
     }
 }
