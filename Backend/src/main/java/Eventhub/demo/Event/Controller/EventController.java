@@ -91,6 +91,9 @@ public class EventController {
 
     @GetMapping("/eventbyname")
     public ResponseEntity<Map<String,Object>> getEventsByName(@RequestParam String keyword, @Valid @ModelAttribute PaginationParametersForUpcomingEvents paginationParametersForUpcomingEvents){
+        if (keyword==null || keyword.isBlank()){
+            throw new IllegalArgumentException("Keyword parameter is required and cannot be blank.");
+        }
         log.info("Received request to get events by name. keyword={} " ,keyword);
         Map<String,Object> response = new HashMap<>();
         Pageable pageable = PageRequest.of(
