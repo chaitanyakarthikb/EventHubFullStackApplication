@@ -1,13 +1,19 @@
 package Eventhub.demo.Event.Controller;
 
 import Eventhub.demo.Event.DTO.EventReqDTO;
+import Eventhub.demo.Event.DTO.PaginationParametersForUpcomingEvents;
 import Eventhub.demo.Event.Entity.Event;
 import Eventhub.demo.Event.Service.EventService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.*;
 @Slf4j
@@ -63,6 +69,23 @@ public class EventController {
         Map<String,Object> response = new HashMap<>();
         response.put("apiStatus","Success");
         response.put("event",eventService.updateEvent(id,eventReqDTO));
+        return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
+    }
+
+    @GetMapping("/upcoming-events")
+    public ResponseEntity<Map<String,Object>> getUpcomingEvents(@Valid @ModelAttribute PaginationParametersForUpcomingEvents paginationParametersForUpcomingEvents){
+        HashMap<String, Object>response = new HashMap<>();
+        int page = paginationParametersForUpcomingEvents.getPage();
+        int size = paginationParametersForUpcomingEvents.getSize();
+        log.info("Received request to get upcoming events. page={} , size={}",page,size);
+        Pageable pages = PageRequest.of(page,size,Sort.by(Sort.Direction.ASC,"dateAndTime"));
+        Page<Event> upcomingEvents = eventService.getUpcomingEvents(pages);
+        response.put("apiStatus","success");
+        response.put("upcomingEvents",upcomingEvents.getContent());
+        response.put("currentPage",upcomingEvents.getPageable().getPageNumber());
+        response.put("totalElements",upcomingEvents.getTotalElements());
+        response.put("isLastPage",upcomingEvents.isLast());
+        response.put("isFirstPage",upcomingEvents.isFirst());
         return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
     }
 }
