@@ -43,4 +43,14 @@ public class EventUtils {
         }
         registrations.add(registration);
     }
+
+    public void validateTimings(String prevTime, String nxtTime){
+        if(prevTime!=null && prevTime.isBlank()){
+            throw new BadRequestException("Previous Time cannot be empty");
+        }
+
+        if (nxtTime!=null && nxtTime.isBlank()){
+            throw new BadRequestException("Next Time cannot be empty");
+        }
+    }
 }
