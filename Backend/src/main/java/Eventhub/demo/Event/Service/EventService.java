@@ -15,4 +15,5 @@ public interface EventService {
     Event deleteEvent(UUID eventId);
     Event updateEvent(UUID eventId, EventReqDTO eventReqDTO);
     Page<Event> getUpcomingEvents(Pageable page);
+    Page<Event> getEventsKeyword(String keyword, Pageable pageable);
 }
