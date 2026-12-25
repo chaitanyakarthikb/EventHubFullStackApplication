@@ -88,4 +88,24 @@ public class EventController {
         response.put("isFirstPage",upcomingEvents.isFirst());
         return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
     }
+
+    @GetMapping("/eventbyname")
+    public ResponseEntity<Map<String,Object>> getEventsByName(@RequestParam String keyword, @Valid @ModelAttribute PaginationParametersForUpcomingEvents paginationParametersForUpcomingEvents){
+        if (keyword==null || keyword.isBlank()){
+            throw new IllegalArgumentException("Keyword parameter is required and cannot be blank.");
+        }
+        log.info("Received request to get events by name. keyword={} " ,keyword);
+        Map<String,Object> response = new HashMap<>();
+        Pageable pageable = PageRequest.of(
+            paginationParametersForUpcomingEvents.getPage(),
+            paginationParametersForUpcomingEvents.getSize(),
+            Sort.by(Sort.Direction.ASC, "dateAndTime"));
+        Page<Event>eventsResults = eventService.getEventsKeyword(keyword.trim(),pageable);
+        response.put("apiStatus","success");
+        response.put("isLast",eventsResults.isLast());
+        response.put("isFirst",eventsResults.isFirst());
+        response.put("totalElements",eventsResults.getTotalElements());
+        response.put("results",eventsResults.getContent());
+        return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
+    }
 }
