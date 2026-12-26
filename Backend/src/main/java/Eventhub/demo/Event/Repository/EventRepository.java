@@ -21,7 +21,7 @@ public interface EventRepository extends JpaRepository<Event,UUID> {
     @Query("Select e from Event e where  e.dateAndTime > :currTime")
     Page<Event> findUpcomingEvents(@Param("currTime") Instant currTime, Pageable pageable);
 
-    @Query("Select e from Event e where e.dateAndTime >= :prevTime and e.dateAndTime <= :nxtTime ")
+    @Query("Select e from Event e where e.dateAndTime >= :prevTime and e.dateAndTime < :nxtTime ")
     Page<Event> findEventsWithinTimePeriod(@Param("prevTime") Instant prevTime,@Param("nxtTime") Instant nxtTime, Pageable pageable);
 
     Page<Event> findByEventNameContainingIgnoreCase(String keyword, Pageable pageable);

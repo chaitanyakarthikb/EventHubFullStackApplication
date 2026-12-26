@@ -111,7 +111,7 @@ public class EventController {
 
         eventUtils.validateInstants(prevInstant,nextInstant);
 
-        nextInstant.plus(1, ChronoUnit.DAYS);
+        nextInstant = nextInstant.plus(1, ChronoUnit.DAYS);
 
         HashMap<String, Object>response = new HashMap<>();
 
