@@ -9,6 +9,7 @@ import Eventhub.demo.Registration.Repository.RegistrationRepository;
 import Eventhub.demo.Registration.Utils.RegistrationUtils;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,5 +43,21 @@ public class EventUtils {
             throw new BadRequestException("Event Capacity Exhausted for the event with ID : " + eventId);
         }
         registrations.add(registration);
+    }
+
+    public void validateTimings(String prevTime, String nxtTime){
+        if(prevTime!=null && prevTime.isBlank()){
+            throw new BadRequestException("Previous Time cannot be empty");
+        }
+
+        if (nxtTime!=null && nxtTime.isBlank()){
+            throw new BadRequestException("Next Time cannot be empty");
+        }
+    }
+
+    public void validateInstants(Instant prevInstant, Instant nxtInstant){
+        if (prevInstant.isAfter(nxtInstant) || prevInstant.equals(nxtInstant)){
+            throw new BadRequestException("Start Date cannot be equal to or after nextDate");
+        }
     }
 }
