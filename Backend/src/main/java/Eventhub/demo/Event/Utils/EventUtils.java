@@ -9,6 +9,7 @@ import Eventhub.demo.Registration.Repository.RegistrationRepository;
 import Eventhub.demo.Registration.Utils.RegistrationUtils;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -51,6 +52,12 @@ public class EventUtils {
 
         if (nxtTime!=null && nxtTime.isBlank()){
             throw new BadRequestException("Next Time cannot be empty");
+        }
+    }
+
+    public void validateInstants(Instant prevInstant, Instant nxtInstant){
+        if (prevInstant.isAfter(nxtInstant) || prevInstant.equals(nxtInstant)){
+            throw new BadRequestException("Start Date cannot be equal to or after nextDate");
         }
     }
 }

@@ -20,6 +20,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.Temporal;
 import java.util.*;
 @Slf4j
 @RestController
@@ -105,7 +107,11 @@ public class EventController {
         LocalDate nextTimeLD = LocalDate.parse(nxtTime,formatter);
 
         Instant prevInstant = prevTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
-        Instant nextInstant = nextTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).plusDays(1).toInstant();
+        Instant nextInstant = nextTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
+
+        eventUtils.validateInstants(prevInstant,nextInstant);
+
+        nextInstant.plus(1, ChronoUnit.DAYS);
 
         HashMap<String, Object>response = new HashMap<>();
 
