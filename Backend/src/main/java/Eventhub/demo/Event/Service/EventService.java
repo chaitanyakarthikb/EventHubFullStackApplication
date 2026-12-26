@@ -6,13 +6,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 public interface EventService {
     Event createEvent(EventReqDTO eventReqDTO);
     Event getEventById(UUID eventId);
-    List<Event> getAllEvents();
+    Page<Event> getAllEvents(Pageable page);
     Event deleteEvent(UUID eventId);
     Event updateEvent(UUID eventId, EventReqDTO eventReqDTO);
     Page<Event> getUpcomingEvents(Pageable page);
