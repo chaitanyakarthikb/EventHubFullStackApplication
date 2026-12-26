@@ -105,7 +105,7 @@ public class EventController {
         LocalDate nextTimeLD = LocalDate.parse(nxtTime,formatter);
 
         Instant prevInstant = prevTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
-        Instant nextInstant = nextTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).toInstant();
+        Instant nextInstant = nextTimeLD.atStartOfDay().atZone(ZoneOffset.UTC).plusDays(1).toInstant();
 
         HashMap<String, Object>response = new HashMap<>();
 
