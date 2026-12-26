@@ -21,7 +21,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.Temporal;
 import java.util.*;
 @Slf4j
 @RestController
@@ -64,11 +63,17 @@ public class EventController {
     }
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> findAllEvents(){
+    public ResponseEntity<Map<String, Object>> findAllEvents(@Valid PaginationParametersForUpcomingEvents paginationParametersForUpcomingEvents){
         log.info("Received request to find all events.");
         Map<String,Object> response = new HashMap<>();
+        Pageable pageable = PageRequest.of(paginationParametersForUpcomingEvents.getPage(),paginationParametersForUpcomingEvents.getSize(),Sort.by(Sort.Direction.ASC,"dateAndTime"));
+        Page<Event> events = eventService.getAllEvents(pageable);
         response.put("apiStatus","Success");
-        response.put("events",eventService.getAllEvents());
+        response.put("events",events.getContent());
+        response.put("currentPage",events.getPageable().getPageNumber());
+        response.put("totalElements",events.getTotalElements());
+        response.put("isLastPage",events.isLast());
+        response.put("isFirstPage",events.isFirst());
         return new ResponseEntity<>(response,HttpStatusCode.valueOf(200));
     }
 
