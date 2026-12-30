@@ -14,6 +14,7 @@ public class AuthUtils {
         return authentication!=null && authentication.isAuthenticated();
     }
 
+
     public static UUID getCurrentUserId(){
         if(isAuthenticated()){
             return UUID.fromString(getAuthentication().getName());
